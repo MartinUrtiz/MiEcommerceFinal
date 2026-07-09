@@ -5,7 +5,15 @@ CREATE TABLE IF NOT EXISTS products (
   category TEXT,
   description TEXT,
   image TEXT,
-  featured INTEGER DEFAULT 0
+  featured INTEGER DEFAULT 0,
+  stock INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS product_images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id INTEGER NOT NULL,
+  url TEXT NOT NULL,
+  FOREIGN KEY (product_id) REFERENCES products(id)
 );
 
 CREATE TABLE IF NOT EXISTS categories (

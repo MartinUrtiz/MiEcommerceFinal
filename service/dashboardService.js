@@ -30,14 +30,37 @@ function fetchProducts({ search = '', category = '', sort = 'newest' } = {}) {
 }
 
 function fetchProduct(id) {
-  return db.prepare('SELECT * FROM products WHERE id = ?').get(id) || null;
+  const product = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+  if (!product) return null;
+
+  const images = db
+    .prepare('SELECT id, url FROM product_images WHERE product_id = ? ORDER BY id ASC')
+    .all(id);
+
+  return { ...product, images };
+}
+
+function replaceProductImages(productId, urls = []) {
+  const deleteImages = db.prepare('DELETE FROM product_images WHERE product_id = ?');
+  const insertImage = db.prepare('INSERT INTO product_images (product_id, url) VALUES (?, ?)');
+
+  const run = db.transaction((cleanUrls) => {
+    deleteImages.run(productId);
+    cleanUrls.forEach((url) => insertImage.run(productId, url));
+  });
+
+  run(urls.filter((url) => typeof url === 'string' && url.trim()));
 }
 
 function createProduct(product) {
   const result = db.prepare(`
-    INSERT INTO products (name, price, category, description, image, featured)
-    VALUES (@name, @price, @category, @description, @image, @featured)
+    INSERT INTO products (name, price, category, description, image, featured, stock)
+    VALUES (@name, @price, @category, @description, @image, @featured, @stock)
   `).run(product);
+
+  if (Array.isArray(product.images)) {
+    replaceProductImages(result.lastInsertRowid, product.images);
+  }
 
   return fetchProduct(result.lastInsertRowid);
 }
@@ -50,14 +73,22 @@ function updateProduct(id, product) {
         category = @category,
         description = @description,
         image = @image,
-        featured = @featured
+        featured = @featured,
+        stock = @stock
     WHERE id = @id
   `).run({ id, ...product });
 
-  return result.changes ? fetchProduct(id) : null;
+  if (!result.changes) return null;
+
+  if (Array.isArray(product.images)) {
+    replaceProductImages(id, product.images);
+  }
+
+  return fetchProduct(id);
 }
 
 function deleteProduct(id) {
+  db.prepare('DELETE FROM product_images WHERE product_id = ?').run(id);
   return db.prepare('DELETE FROM products WHERE id = ?').run(id).changes > 0;
 }
 

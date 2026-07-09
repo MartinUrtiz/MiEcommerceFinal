@@ -17,10 +17,19 @@ function normalizeProduct(input, current = {}) {
   const product = { ...current, ...input };
   const name = typeof product.name === 'string' ? product.name.trim() : '';
   const price = Number(product.price);
+  const stock = Number(product.stock ?? 0);
+
+  const images = (Array.isArray(product.images) ? product.images : [])
+    .map((img) => (typeof img === 'string' ? img : img?.url))
+    .filter((url) => typeof url === 'string' && url.trim())
+    .map((url) => url.trim());
 
   if (!name) return { error: 'El nombre es obligatorio.' };
   if (!Number.isFinite(price) || price < 0) {
     return { error: 'El precio debe ser un numero mayor o igual a cero.' };
+  }
+  if (!Number.isInteger(stock) || stock < 0) {
+    return { error: 'El stock debe ser un numero entero mayor o igual a cero.' };
   }
 
   return {
@@ -31,6 +40,8 @@ function normalizeProduct(input, current = {}) {
       description: product.description || null,
       image: product.image || null,
       featured: product.featured === true || Number(product.featured) === 1 ? 1 : 0,
+      stock,
+      images,
     },
   };
 }
