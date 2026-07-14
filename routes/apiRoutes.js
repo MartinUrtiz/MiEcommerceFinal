@@ -16,6 +16,7 @@ router.get('/health', getHealth);
 router.get('/products', getProducts);
 router.get('/products/:id', getProduct);
 router.post('/products', postProduct);
+router.post('/products/new', postProduct); 
 router.put('/products/:id', patchProduct);
 router.patch('/products/:id', patchProduct);
 router.delete('/products/:id', removeProduct);
