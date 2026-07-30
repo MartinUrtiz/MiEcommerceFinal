@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="/css/style.css" />
+  <title>MiEcommerce | Iniciar Sesión</title>
+<body>
+
+  <header class="main-header">
+    <div class="header-left">
+      <div class="logo">
+        <a href="/">MiEcommerce</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-box">
+      <h1>¡Hola!</h1>
+      <form action="/login" method="POST" class="auth-form">
+        <label>
+          <span class="sr-only">Usuario</span>
+          <input type="text" name="username" placeholder="Tu nombre de usuario" required />
+        </label>
+        <label>
+          <span class="sr-only">Contraseña</span>
+          <input type="password" name="password" placeholder="Tu contraseña" required />
+        </label>
+        <button type="submit" class="btn-auth">Iniciar Sesión</button>
+      </form>
+      <p class="auth-footer-text">
+        ¿No tienes cuenta?
+        <a href="/register">Regístrate</a>
+      </p>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
