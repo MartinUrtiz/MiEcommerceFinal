@@ -60,7 +60,7 @@ function getProduct(req, res) {
   if (!id) return res.status(400).json({ error: 'ID de producto invalido.' });
 
   const product = fetchProduct(id);
-  if (!product) return res.status(404).json({ error: 'Producto no encontrado.' });
+  if (!product) return res.status(404).json({ error: 'Producto no encontrado' });
 
   res.json({ data: product });
 }

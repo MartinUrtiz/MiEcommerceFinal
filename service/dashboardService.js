@@ -114,6 +114,7 @@ function fetchDashboardStats() {
   const summary = db.prepare(`
     SELECT
       (SELECT COUNT(*) FROM products) AS products,
+      (SELECT COUNT(*) FROM categories) AS categories,
       (SELECT COUNT(*) FROM users) AS users,
       (SELECT COUNT(*) FROM orders) AS orders,
       COALESCE((
